@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Histórico · Frequência New Center</title>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main class="container-xl pb-4">
+  <h1 class="h3 titulo-pagina mb-0">Histórico da chamada</h1>
+  <div class="subtitulo mb-3">Grade parecida com a planilha, mas sem precisar refazer a cada dois meses: dá para voltar em qualquer mês.</div>
+
+  <div class="card shadow-sm mb-3"><div class="card-body row g-2 align-items-end">
+    <div class="col-12 col-md-5"><label class="form-label small mb-1" for="turma">Turma</label>
+      <select class="form-select" id="turma"></select></div>
+    <div class="col-8 col-md-4"><label class="form-label small mb-1" for="mes">Mês inicial</label>
+      <div class="input-group">
+        <button class="btn btn-outline-secondary" id="anterior" title="Mês anterior" aria-label="Mês anterior"><i class="bi bi-chevron-left"></i></button>
+        <input type="month" class="form-control" id="mes">
+        <button class="btn btn-outline-secondary" id="seguinte" title="Mês seguinte" aria-label="Mês seguinte"><i class="bi bi-chevron-right"></i></button>
+      </div></div>
+    <div class="col-4 col-md-3"><label class="form-label small mb-1" for="meses">Período</label>
+      <select class="form-select" id="meses"><option value="1">1 mês</option><option value="2" selected>2 meses (bimestre)</option><option value="3">3 meses</option></select></div>
+  </div></div>
+
+  <div class="alert alert-danger d-none" id="erro"></div>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <strong id="titulo">Carregando…</strong>
+      <div class="small d-flex flex-wrap gap-3">
+        <span><span class="celula"><span class="p">P</span></span> presente</span>
+        <span><span class="celula"><span class="f">F</span></span> falta</span>
+        <span class="text-muted">cada dia = 1ª e 2ª hora</span>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered grade mb-0" id="grade"></table>
+    </div>
+  </div>
+</main>
+<script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/historico.js"></script>
+</body>
+</html>

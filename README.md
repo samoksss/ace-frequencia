@@ -31,6 +31,27 @@ mvn spring-boot:run   # sobe em http://localhost:8080
 - Swagger UI: http://localhost:8080/swagger-ui.html
 - Console H2: http://localhost:8080/h2-console (JDBC URL `jdbc:h2:file:./data/frequencia`, usuário `sa`)
 
+## Telas
+
+Abra http://localhost:8080 depois de `mvn spring-boot:run`. No perfil `dev` (padrão), o sistema carrega **dados fictícios** na primeira execução: 8 turmas, 85 alunos e 6 semanas de chamadas.
+
+| Tela | O que faz |
+|---|---|
+| **Painel de Faltosos** (inicial) | Cards de resumo, filtros (turno, dia, turma, ciclo, período, mínimo de faltas, nível), telefone em destaque, botões **Copiar telefone**, **WhatsApp** (mensagem pronta), **Registrar contato** e **Cancelar matrícula** |
+| **Chamada** | Turma + data; todos começam presentes; marca 1ª e 2ª hora; "todos presentes"; salvar e corrigir |
+| **Histórico** | Grade por turma e mês/bimestre, como a planilha, navegável para meses anteriores |
+| **Turmas e Matrículas** | Ocupação `x/20` e avançados `x/5`; alunos ativos; matricular (mostra a regra violada) e cancelar com motivo |
+| **Alunos** | Cadastro, edição e busca por nome ou nº de matrícula |
+
+### Roteiro rápido de demonstração (dados fictícios)
+
+- **Painel:** 5 alunos em CRÍTICO e 6 em ATENÇÃO; clique em **WhatsApp** para abrir a conversa com a mensagem pronta.
+- **RN01:** em *Turmas*, abra **Segunda 09–11** (20/20) e tente matricular o aluno **9082**. O sistema bloqueia.
+- **RN02:** abra **Segunda 19–21** (avançados 5/5) e tente matricular o aluno **9083** num curso *Avançado*. Bloqueado.
+- **RN06:** tente matricular qualquer aluno sem matrícula (**7181J, 9082 a 9085**) no ciclo **Laranja**. Bloqueado.
+- **RN10:** em *Histórico*, **Quarta 09–11** mostra uma matrícula cancelada com todas as faltas guardadas.
+- Para recomeçar do zero, pare o sistema e apague a pasta `data/`.
+
 ## API REST (base `/api`)
 
 Documentação interativa no Swagger UI (`/swagger-ui.html`).
@@ -46,6 +67,9 @@ Documentação interativa no Swagger UI (`/swagger-ui.html`).
 | PATCH | `/matriculas/{id}/cancelamento` | Cancelar com motivo (libera a vaga) |
 | GET/PUT | `/turmas/{id}/chamadas/{data}` | Chamada do dia (todos começam PRESENTE) / salvar ou corrigir |
 | GET | `/turmas/{id}/chamadas?de=&ate=` | Histórico em grade |
+| GET | `/faltosos?turno=&turmaId=&diaSemana=&cicloId=&de=&ate=&minConsecutivas=&nivel=` | Painel de Faltosos (padrão: últimas 8 semanas) |
+| GET | `/painel/resumo` | Números dos cards |
+| POST/GET | `/matriculas/{id}/contatos` | Registrar / listar contatos com o aluno |
 
 Erros sempre no formato `{timestamp, status, erro, mensagem, campos}`: **400** validação, **404** não encontrado, **409** duplicado, **422** regra de negócio (o código da regra vem em `campos.regra`).
 
@@ -91,6 +115,7 @@ Diagramas em `docs/uml/` (casos de uso e classes; sequência na sprint de fecham
 | **Strategy** (GoF) | `RegraMatricula`: `CapacidadeMaximaRegra`, `CotaAvancadoRegra`, `LimiteMatriculasPorAlunoRegra`, `CicloAceitaMatriculaRegra` | Cada regra fica isolada; uma regra nova é uma classe nova (OCP) |
 | **Composite** (GoF) | `ValidadorMatricula` agrega as regras e também é uma `RegraMatricula` | O caso de uso chama um único validador |
 | **Strategy** (GoF) | `CriterioAlerta`: `FaltasConsecutivasCriterio`, `TotalFaltasCriterio` | O critério de faltoso pode mudar sem mexer no painel |
+| **Pure Fabrication** (GRASP) | `MensagemContato` monta a mensagem do WhatsApp conforme o nível | Texto da recepção fica num lugar só, fora das entidades |
 | **Factory Method** (GoF) | `Aula.abrir(turma, data, hoje)` | Centraliza a criação dos registros e a validação da data (RN07) |
 | **Adapter** (GoF) | Repositórios JPA implementando as portas | Domínio independente do banco |
 | **Information Expert** (GRASP) | `Turma` conta vagas e avançados; `Matricula` sabe se está ativa | O comportamento fica junto dos dados |

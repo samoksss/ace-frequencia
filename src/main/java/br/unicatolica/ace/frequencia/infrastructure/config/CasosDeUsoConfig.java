@@ -3,23 +3,28 @@ package br.unicatolica.ace.frequencia.infrastructure.config;
 import br.unicatolica.ace.frequencia.application.port.AlunoRepository;
 import br.unicatolica.ace.frequencia.application.port.AulaRepository;
 import br.unicatolica.ace.frequencia.application.port.CicloRepository;
+import br.unicatolica.ace.frequencia.application.port.ContatoRepository;
 import br.unicatolica.ace.frequencia.application.port.CursoRepository;
 import br.unicatolica.ace.frequencia.application.port.MatriculaRepository;
 import br.unicatolica.ace.frequencia.application.port.TurmaRepository;
 import br.unicatolica.ace.frequencia.application.usecase.CadastrarTurma;
 import br.unicatolica.ace.frequencia.application.usecase.CancelarMatricula;
 import br.unicatolica.ace.frequencia.application.usecase.ConsultarHistoricoChamada;
+import br.unicatolica.ace.frequencia.application.usecase.ConsultarResumoPainel;
 import br.unicatolica.ace.frequencia.application.usecase.ConsultarTurmas;
 import br.unicatolica.ace.frequencia.application.usecase.GerenciarAlunos;
 import br.unicatolica.ace.frequencia.application.usecase.GerenciarCiclos;
 import br.unicatolica.ace.frequencia.application.usecase.GerenciarCursos;
+import br.unicatolica.ace.frequencia.application.usecase.ListarFaltosos;
 import br.unicatolica.ace.frequencia.application.usecase.MatricularAluno;
 import br.unicatolica.ace.frequencia.application.usecase.RegistrarChamada;
+import br.unicatolica.ace.frequencia.application.usecase.RegistrarContato;
 import br.unicatolica.ace.frequencia.domain.regra.RegraMatricula;
 import br.unicatolica.ace.frequencia.domain.regra.ValidadorMatricula;
 import br.unicatolica.ace.frequencia.domain.service.CalculadoraFaltas;
 import br.unicatolica.ace.frequencia.domain.service.FaltasConsecutivasCriterio;
 import br.unicatolica.ace.frequencia.domain.service.LimitesAlerta;
+import br.unicatolica.ace.frequencia.domain.service.MensagemContato;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -97,5 +102,27 @@ public class CasosDeUsoConfig {
     @Bean
     public ConsultarHistoricoChamada consultarHistoricoChamada(TurmaRepository turmas, AulaRepository aulas) {
         return new ConsultarHistoricoChamada(turmas, aulas);
+    }
+
+    @Bean
+    public MensagemContato mensagemContato() {
+        return new MensagemContato();
+    }
+
+    @Bean
+    public ListarFaltosos listarFaltosos(TurmaRepository turmas, AulaRepository aulas, ContatoRepository contatos,
+                                         CalculadoraFaltas calculadoraFaltas, MensagemContato mensagemContato,
+                                         Clock relogio) {
+        return new ListarFaltosos(turmas, aulas, contatos, calculadoraFaltas, mensagemContato, relogio);
+    }
+
+    @Bean
+    public ConsultarResumoPainel consultarResumoPainel(TurmaRepository turmas, ListarFaltosos listarFaltosos) {
+        return new ConsultarResumoPainel(turmas, listarFaltosos);
+    }
+
+    @Bean
+    public RegistrarContato registrarContato(MatriculaRepository matriculas, ContatoRepository contatos, Clock relogio) {
+        return new RegistrarContato(matriculas, contatos, relogio);
     }
 }

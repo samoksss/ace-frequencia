@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chamada · Frequência New Center</title>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main class="container-xl pb-4">
+  <h1 class="h3 titulo-pagina mb-0">Chamada digital</h1>
+  <div class="subtitulo mb-3">Escolha a turma e a data. Todos começam <strong>presentes</strong>: marque só quem faltou em cada hora.</div>
+
+  <div class="card shadow-sm mb-3"><div class="card-body row g-2 align-items-end">
+    <div class="col-12 col-md-5"><label class="form-label small mb-1" for="turma">Turma</label>
+      <select class="form-select" id="turma"></select></div>
+    <div class="col-12 col-md-4"><label class="form-label small mb-1" for="data">Data da aula</label>
+      <div class="input-group">
+        <button class="btn btn-outline-secondary" id="semana-anterior" title="Aula da semana anterior" aria-label="Aula da semana anterior"><i class="bi bi-chevron-left"></i></button>
+        <input type="date" class="form-control" id="data">
+        <button class="btn btn-outline-secondary" id="semana-seguinte" title="Aula da semana seguinte" aria-label="Aula da semana seguinte"><i class="bi bi-chevron-right"></i></button>
+      </div></div>
+    <div class="col-12 col-md-3 text-md-end"><a class="btn btn-outline-primary" id="ver-historico" href="historico.html"><i class="bi bi-calendar3 me-1"></i>Ver histórico</a></div>
+  </div></div>
+
+  <div class="alert alert-danger d-none" id="erro"></div>
+
+  <div class="card shadow-sm d-none" id="painel-chamada">
+    <div class="card-header bg-white d-flex flex-wrap gap-2 justify-content-between align-items-center">
+      <div><strong id="titulo"></strong> <span id="status" class="ms-2"></span></div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-success btn-sm" id="todos-presentes"><i class="bi bi-check2-all me-1"></i>Todos presentes</button>
+        <button class="btn btn-primary btn-sm" id="salvar"><i class="bi bi-save me-1"></i>Salvar chamada</button>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover tabela-chamada mb-0">
+        <thead class="table-light"><tr><th>#</th><th>Aluno</th><th>Ciclo</th><th class="text-center">1ª hora</th><th class="text-center">2ª hora</th><th>Resultado</th></tr></thead>
+        <tbody id="alunos"></tbody>
+      </table>
+    </div>
+    <div class="card-footer bg-white small text-muted d-flex flex-wrap justify-content-between gap-2">
+      <span id="contagem"></span>
+      <span><i class="bi bi-info-circle me-1"></i>Falta na aula = ausente nas duas horas. Presença em só uma hora conta como presença parcial.</span>
+    </div>
+  </div>
+</main>
+<script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/chamada.js"></script>
+</body>
+</html>

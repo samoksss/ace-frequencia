@@ -131,6 +131,20 @@ class FluxoApiIntegracaoTest {
                 {"registros":[{"matriculaId":%d,"primeiraHora":"FALTA","segundaHora":"PRESENTE"}]}""".formatted(matricula))
                 .andExpect(jsonPath("$.alunos[0].resultado").value("PARCIAL"));
 
+        // contato da recepção, painel e resumo
+        enviar(post("/api/matriculas/{id}/contatos", matricula), """
+                {"canal":"WHATSAPP","resultado":"LEMBRETE_ENVIADO","observacao":"Teste"}""")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.resultado").value("LEMBRETE_ENVIADO"));
+        mvc.perform(get("/api/matriculas/{id}/contatos", matricula))
+                .andExpect(jsonPath("$", hasSize(1)));
+        mvc.perform(get("/api/faltosos").param("turmaId", String.valueOf(turma)).param("minConsecutivas", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(0));
+        mvc.perform(get("/api/painel/resumo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalTurmas").exists());
+
         // RN07: dia errado da semana -> 422
         mvc.perform(get("/api/turmas/{id}/chamadas/{data}", turma, segunda.minusDays(1)))
                 .andExpect(status().isUnprocessableEntity())

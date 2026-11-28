@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alunos · Frequência New Center</title>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main class="container-xl pb-4">
+  <h1 class="h3 titulo-pagina mb-0">Alunos</h1>
+  <div class="subtitulo mb-3">Cada aluno é identificado pelo <strong>número de matrícula</strong> que a escola já usa (ex.: 9305 ou 7102J).</div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-4">
+      <form class="card shadow-sm" id="form-aluno">
+        <div class="card-header bg-white"><strong id="titulo-form">Cadastrar aluno</strong></div>
+        <div class="card-body">
+          <div class="mb-3"><label class="form-label" for="a-numero">Nº de matrícula</label>
+            <input class="form-control" id="a-numero" required maxlength="12" placeholder="Ex.: 9305"></div>
+          <div class="mb-3"><label class="form-label" for="a-nome">Nome completo</label>
+            <input class="form-control" id="a-nome" required maxlength="150"></div>
+          <div class="mb-3"><label class="form-label" for="a-telefone">Telefone (WhatsApp)</label>
+            <input class="form-control" id="a-telefone" required inputmode="tel" placeholder="(88) 9 0000-0000"></div>
+          <div class="mb-3"><label class="form-label" for="a-obs">Observação (opcional)</label>
+            <textarea class="form-control" id="a-obs" rows="2" maxlength="500"></textarea></div>
+          <div class="alert alert-danger d-none" id="erro-aluno"></div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill" id="salvar-aluno"><i class="bi bi-save me-1"></i>Cadastrar</button>
+            <button type="button" class="btn btn-outline-secondary d-none" id="cancelar-edicao">Cancelar edição</button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white">
+          <div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input class="form-control" id="busca" placeholder="Buscar por nome ou nº de matrícula" aria-label="Buscar aluno"></div>
+        </div>
+        <div class="table-responsive" style="max-height: 70vh">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light sticky-top"><tr><th>Nº</th><th>Nome</th><th>Telefone</th><th>Observação</th><th></th></tr></thead>
+            <tbody id="lista"></tbody>
+          </table>
+        </div>
+        <div class="card-footer bg-white small text-muted" id="total"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/alunos.js"></script>
+</body>
+</html>

@@ -41,3 +41,22 @@ Registro curto de cada sessão: o que foi feito, decisões e dificuldades. Serve
 
 **Dificuldades:**
 - O ambiente de apoio continuou sem acesso ao Maven Central. Por isso a parte Spring (JPA, controllers) só pôde ser compilada e testada no MacBook; o teste de integração foi escrito justamente para pegar de uma vez qualquer erro de mapeamento.
+
+---
+
+## 28/11/2026 · Sprint 3: Painel de Faltosos e telas
+
+**Feito:**
+- **Painel de Faltosos** (prioridade máxima): caso de uso ListarFaltosos, com filtros por turno, turma, dia, ciclo, período, mínimo de faltas seguidas e nível. Ordena com CRÍTICO primeiro e mostra o último contato e a mensagem pronta do WhatsApp.
+- Resumo dos cards (alunos ativos, em atenção, em crítico, turmas lotadas) e registro de **contatos** da recepção (WhatsApp, ligação, presencial).
+- **Mensagens do WhatsApp** no tom que a recepção usa, com o texto de ATENÇÃO passado pelo Marcos Felipe em 27/11. O de CRÍTICO segue o mesmo tom, com aprovação da equipe. A saudação muda conforme a hora (bom dia/boa tarde/boa noite).
+- **Carga de dados fictícios** (perfil dev) feita pelos próprios casos de uso, para as regras valerem também na carga: turma 20/20, turma com 5/5 avançados, aluno de curso rápido em 2 turmas, ciclo Laranja encerrando, 6 semanas de chamadas, alunos em atenção/crítico, presença parcial, uma matrícula cancelada e 5 alunos sem matrícula para a demonstração ao vivo.
+- **Telas** em HTML + JavaScript + Bootstrap (copiado para dentro do projeto, para funcionar sem internet): Painel, Chamada, Histórico, Turmas e Matrículas, Alunos. Layout responsivo.
+- Testes novos: textos das mensagens, Painel de Faltosos com repositórios em memória (ordenação, filtros, período, cancelados, resumo), carga de dados fictícios e endpoints novos no teste de integração.
+
+**Decisões:**
+- Sem período informado, o painel analisa as **últimas 8 semanas**.
+- Os dados fictícios usam sobrenomes como "Teste", "Exemplo" e "Ficção", para ficar claro nos prints e no vídeo que não são alunos reais (LGPD).
+
+**Dificuldades:**
+- Sem conseguir rodar o Spring no ambiente de apoio, as telas foram testadas num navegador contra um servidor provisório que usava os mesmos controllers e casos de uso, com um banco em memória. Assim deu para conferir os fluxos (chamada, bloqueios RN01/RN02/RN07, contato) antes de rodar no MacBook.
