@@ -1,0 +1,880 @@
+{
+  "info": {
+    "name": "ACE 8 · Sistema de Frequência New Center",
+    "description": "Fluxo da demonstração (dados fictícios). Rode com o sistema no perfil dev: mvn spring-boot:run. Pode ser executada várias vezes (cria um aluno novo a cada execução e cancela no final).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Consultas iniciais (dados fictícios)",
+      "item": [
+        {
+          "name": "Resumo do painel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/painel/resumo",
+            "description": "Números dos cards: alunos ativos, em atenção, em crítico, turmas lotadas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"tem os cards\", () => pm.expect(pm.response.json()).to.have.keys(\"alunosAtivos\",\"emAtencao\",\"emCritico\",\"turmasLotadas\",\"totalTurmas\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Turmas (guarda os ids usados no fluxo)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/turmas",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const turmas = pm.response.json();",
+                  "const lotada = turmas.find(t => t.lotada);",
+                  "const cotaCheia = turmas.find(t => !t.lotada && t.avancados >= t.limiteAvancados);",
+                  "const livre = turmas.filter(t => !t.lotada && t.avancados < t.limiteAvancados).sort((a, b) => a.ocupacao - b.ocupacao)[0];",
+                  "pm.test(\"existe turma lotada (20/20) para a RN01\", () => pm.expect(lotada).to.exist);",
+                  "pm.test(\"existe turma com 5/5 avançados para a RN02\", () => pm.expect(cotaCheia).to.exist);",
+                  "pm.collectionVariables.set(\"turmaLotadaId\", lotada.id);",
+                  "pm.collectionVariables.set(\"turmaCotaCheiaId\", cotaCheia.id);",
+                  "pm.collectionVariables.set(\"turmaLivreId\", livre.id);",
+                  "pm.collectionVariables.set(\"turmaLivreDia\", livre.diaSemana);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cursos (guarda Básico e um Avançado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cursos",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const cursos = pm.response.json();",
+                  "pm.collectionVariables.set(\"cursoBasicoId\", cursos.find(c => c.categoria === \"BASICO\" && !c.rapido).id);",
+                  "pm.collectionVariables.set(\"cursoAvancadoId\", cursos.find(c => c.categoria === \"AVANCADO\" && !c.rapido).id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ciclos (guarda um aberto e o Laranja)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/ciclos",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const ciclos = pm.response.json();",
+                  "pm.collectionVariables.set(\"cicloAbertoId\", ciclos.filter(c => c.aceitaMatriculas).pop().id);",
+                  "const fechado = ciclos.find(c => !c.aceitaMatriculas);",
+                  "pm.test(\"existe ciclo que não aceita matrículas (Laranja)\", () => pm.expect(fechado).to.exist);",
+                  "pm.collectionVariables.set(\"cicloFechadoId\", fechado.id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Alunos (RN05)",
+      "item": [
+        {
+          "name": "Cadastrar aluno novo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alunos",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroMatricula\": \"{{alunoNumero}}\",\n  \"nome\": \"Aluno Postman Fictício\",\n  \"telefone\": \"(88) 9 0000-0999\",\n  \"observacao\": \"Criado pela coleção Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// número de matrícula novo a cada execução (letras e números, como a escola usa)",
+                  "pm.collectionVariables.set(\"alunoNumero\", \"P\" + String(Date.now()).slice(-6));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"devolve o link do WhatsApp\", () => pm.expect(pm.response.json().whatsapp).to.eql(\"5588900000999\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar o mesmo número de novo → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alunos",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroMatricula\": \"{{alunoNumero}}\",\n  \"nome\": \"Outro Nome\",\n  \"telefone\": \"(88) 9 0000-0998\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409 Conflict: número de matrícula já existe\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Campos obrigatórios faltando → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alunos",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroMatricula\": \"X1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"lista os campos\", () => pm.expect(pm.response.json().campos).to.have.property(\"telefone\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Matrícula e regras de negócio",
+      "item": [
+        {
+          "name": "21º aluno na turma lotada → 422 (RN01)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/matriculas",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alunoNumero\": \"{{alunoNumero}}\",\n  \"turmaId\": {{turmaLotadaId}},\n  \"cursoId\": {{cursoBasicoId}},\n  \"cicloId\": {{cicloAbertoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422: turma lotada\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"regra RN01 no corpo do erro\", () => pm.expect(pm.response.json().campos.regra).to.eql(\"RN01\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6º aluno de curso avançado → 422 (RN02)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/matriculas",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alunoNumero\": \"{{alunoNumero}}\",\n  \"turmaId\": {{turmaCotaCheiaId}},\n  \"cursoId\": {{cursoAvancadoId}},\n  \"cicloId\": {{cicloAbertoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422: limite de 5 avançados\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"regra RN02 no corpo do erro\", () => pm.expect(pm.response.json().campos.regra).to.eql(\"RN02\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ciclo Laranja (encerrando) → 422 (RN06)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/matriculas",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alunoNumero\": \"{{alunoNumero}}\",\n  \"turmaId\": {{turmaLivreId}},\n  \"cursoId\": {{cursoBasicoId}},\n  \"cicloId\": {{cicloFechadoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422: ciclo não aceita matrículas\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"regra RN06 no corpo do erro\", () => pm.expect(pm.response.json().campos.regra).to.eql(\"RN06\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Matrícula válida → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/matriculas",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alunoNumero\": \"{{alunoNumero}}\",\n  \"turmaId\": {{turmaLivreId}},\n  \"cursoId\": {{cursoBasicoId}},\n  \"cicloId\": {{cicloAbertoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"ATIVA e com término previsto (RN11)\", () => { const m = pm.response.json(); pm.expect(m.status).to.eql(\"ATIVA\"); pm.expect(m.dataPrevistaTermino).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"matriculaId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2ª matrícula de curso regular → 422 (RN04)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/matriculas",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alunoNumero\": \"{{alunoNumero}}\",\n  \"turmaId\": {{turmaCotaCheiaId}},\n  \"cursoId\": {{cursoBasicoId}},\n  \"cicloId\": {{cicloAbertoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422: aluno já tem matrícula ativa\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"regra RN04 no corpo do erro\", () => pm.expect(pm.response.json().campos.regra).to.eql(\"RN04\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alunos ativos da turma",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/turmas/{{turmaLivreId}}/matriculas",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"o aluno novo aparece na turma\", () => pm.expect(pm.response.json().map(m => m.alunoNumero)).to.include(pm.collectionVariables.get(\"alunoNumero\")));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Chamada e histórico (RN07, RN08)",
+      "item": [
+        {
+          "name": "Abrir chamada da última aula",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/turmas/{{turmaLivreId}}/chamadas/{{dataAula}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// última data (até hoje) que cai no dia da semana da turma",
+                  "const dias = [\"SUNDAY\",\"MONDAY\",\"TUESDAY\",\"WEDNESDAY\",\"THURSDAY\",\"FRIDAY\",\"SATURDAY\"];",
+                  "const alvo = dias.indexOf(pm.collectionVariables.get(\"turmaLivreDia\"));",
+                  "const d = new Date();",
+                  "while (d.getDay() !== alvo) d.setDate(d.getDate() - 1);",
+                  "const iso = x => x.getFullYear() + \"-\" + String(x.getMonth() + 1).padStart(2, \"0\") + \"-\" + String(x.getDate()).padStart(2, \"0\");",
+                  "pm.collectionVariables.set(\"dataAula\", iso(d));",
+                  "const errada = new Date(d); errada.setDate(errada.getDate() - 1);",
+                  "pm.collectionVariables.set(\"dataErrada\", iso(errada));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"todos começam PRESENTE se a chamada é nova\", () => { const c = pm.response.json(); if (!c.salva) pm.expect(c.alunos.every(a => a.primeiraHora === \"PRESENTE\")).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Salvar chamada (aluno novo faltou nas 2 horas)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/turmas/{{turmaLivreId}}/chamadas/{{dataAula}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registros\": [\n    {\n      \"matriculaId\": {{matriculaId}},\n      \"primeiraHora\": \"FALTA\",\n      \"segundaHora\": \"FALTA\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"chamada salva e falta registrada\", () => { const c = pm.response.json(); pm.expect(c.salva).to.be.true; pm.expect(c.alunos.find(a => a.matriculaId == pm.collectionVariables.get(\"matriculaId\")).resultado).to.eql(\"FALTA\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Corrigir: veio só na 2ª hora (presença parcial)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/turmas/{{turmaLivreId}}/chamadas/{{dataAula}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registros\": [\n    {\n      \"matriculaId\": {{matriculaId}},\n      \"primeiraHora\": \"FALTA\",\n      \"segundaHora\": \"PRESENTE\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"resultado PARCIAL\", () => pm.expect(pm.response.json().alunos.find(a => a.matriculaId == pm.collectionVariables.get(\"matriculaId\")).resultado).to.eql(\"PARCIAL\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Data em outro dia da semana → 422 (RN07)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/turmas/{{turmaLivreId}}/chamadas/{{dataErrada}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422: dia da semana errado\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"regra RN07 no corpo do erro\", () => pm.expect(pm.response.json().campos.regra).to.eql(\"RN07\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Histórico em grade (últimos 2 meses)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/turmas/{{turmaLivreId}}/chamadas?de={{deHistorico}}&ate={{dataAula}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(); d.setMonth(d.getMonth() - 2);",
+                  "pm.collectionVariables.set(\"deHistorico\", d.getFullYear() + \"-\" + String(d.getMonth() + 1).padStart(2, \"0\") + \"-01\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"tem datas e alunos\", () => { const h = pm.response.json(); pm.expect(h.datas.length).to.be.above(0); pm.expect(h.alunos.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Painel de Faltosos e contatos (RN09)",
+      "item": [
+        {
+          "name": "Faltosos (padrão: atenção e crítico)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/faltosos",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const lista = pm.response.json().faltosos;",
+                  "pm.test(\"CRÍTICO vem primeiro\", () => { if (lista.length) pm.expect(lista[0].nivel).to.eql(\"CRITICO\"); });",
+                  "pm.test(\"cada faltoso tem telefone e link do WhatsApp\", () => lista.forEach(f => pm.expect(f.whatsappLink).to.match(/^https:\\/\\/wa\\.me\\/55/)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Faltosos só CRÍTICO, turno da noite",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/faltosos?nivel=CRITICO&turno=NOITE",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"só CRÍTICO\", () => pm.response.json().faltosos.forEach(f => pm.expect(f.nivel).to.eql(\"CRITICO\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar contato com o aluno",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/matriculas/{{matriculaId}}/contatos",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"canal\": \"WHATSAPP\",\n  \"resultado\": \"LEMBRETE_ENVIADO\",\n  \"observacao\": \"Enviado pela coleção Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Histórico de contatos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/matriculas/{{matriculaId}}/contatos",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"tem 1 contato\", () => pm.expect(pm.response.json().length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Cancelamento (RN03, RN10)",
+      "item": [
+        {
+          "name": "Cancelar sem motivo → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/matriculas/{{matriculaId}}/cancelamento",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400: motivo obrigatório\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar com motivo → libera a vaga",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/matriculas/{{matriculaId}}/cancelamento",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Teste da coleção Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"CANCELADA\", () => pm.expect(pm.response.json().status).to.eql(\"CANCELADA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Histórico continua com o aluno cancelado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/turmas/{{turmaLivreId}}/chamadas?de={{deHistorico}}&ate={{dataAula}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"aluno aparece como CANCELADA\", () => pm.expect(pm.response.json().alunos.find(a => a.alunoNumero === pm.collectionVariables.get(\"alunoNumero\")).statusMatricula).to.eql(\"CANCELADA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recurso inexistente → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/turmas/999999",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "alunoNumero",
+      "value": ""
+    },
+    {
+      "key": "turmaLotadaId",
+      "value": ""
+    },
+    {
+      "key": "turmaCotaCheiaId",
+      "value": ""
+    },
+    {
+      "key": "turmaLivreId",
+      "value": ""
+    },
+    {
+      "key": "turmaLivreDia",
+      "value": ""
+    },
+    {
+      "key": "cursoBasicoId",
+      "value": ""
+    },
+    {
+      "key": "cursoAvancadoId",
+      "value": ""
+    },
+    {
+      "key": "cicloAbertoId",
+      "value": ""
+    },
+    {
+      "key": "cicloFechadoId",
+      "value": ""
+    },
+    {
+      "key": "matriculaId",
+      "value": ""
+    },
+    {
+      "key": "dataAula",
+      "value": ""
+    },
+    {
+      "key": "dataErrada",
+      "value": ""
+    },
+    {
+      "key": "deHistorico",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+@startuml sequencia-chamada
+title Diagrama de Sequência — Registrar chamada (RN07, RN08)
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "Professor" as P
+participant "Tela Chamada\n(chamada.js)" as UI
+participant "ChamadaController\n<<web>>" as C
+participant "RegistrarChamada\n<<caso de uso>>" as UC
+participant "TurmaRepository\n<<porta>>" as TR
+participant "AulaRepository\n<<porta>>" as AR
+participant "Aula\n<<agregado>>" as A
+
+P -> UI : escolhe turma e data
+UI -> C : GET /api/turmas/{id}/chamadas/{data}
+C -> UC : abrir(turmaId, data)
+UC -> TR : buscar(turmaId)
+UC -> AR : buscar(turma, data)
+alt chamada já lançada
+  AR --> UC : aula salva
+  UC -> A : incluirMatriculasAtivasSemRegistro()
+else chamada nova
+  UC -> A : Aula.abrir(turma, data, hoje)\n<<Factory Method>>
+  note right of A
+    RN07: data no dia da semana
+    da turma e não futura.
+    Cria um RegistroFrequencia
+    (todos PRESENTE) por matrícula ativa.
+  end note
+end
+UC --> C : aula
+C --> UI : 200 (lista de alunos, 1ª e 2ª hora)
+P -> UI : marca as faltas e clica em "Salvar"
+UI -> C : PUT /api/turmas/{id}/chamadas/{data}
+C -> UC : salvar(turmaId, data, marcações)
+loop para cada marcação
+  UC -> A : registrar(matrícula, 1ª hora, 2ª hora, agora)
+end
+UC -> AR : salvar(aula)
+note right of AR : registros nunca são apagados;\ncorreções atualizam "atualizadoEm"
+AR --> UC : aula salva
+UC --> C : aula
+C --> UI : 200
+UI --> P : "Chamada salva"
+@enduml

@@ -60,3 +60,19 @@ Registro curto de cada sessão: o que foi feito, decisões e dificuldades. Serve
 
 **Dificuldades:**
 - Sem conseguir rodar o Spring no ambiente de apoio, as telas foram testadas num navegador contra um servidor provisório que usava os mesmos controllers e casos de uso, com um banco em memória. Assim deu para conferir os fluxos (chamada, bloqueios RN01/RN02/RN07, contato) antes de rodar no MacBook.
+
+---
+
+## 28/11/2026 (noite) · Fechamento técnico
+
+**Feito:**
+- Sprint 3 conferida no MacBook (testes passando, dados fictícios carregados, telas e Swagger funcionando) e publicada no GitHub.
+- Diagramas de **sequência** (matricular, registrar chamada, painel de faltosos), **visão da arquitetura** e diagrama de classes atualizado (MensagemContato).
+- **Coleção Postman** com 26 requisições e testes automáticos, cobrindo o fluxo da demonstração; pode ser executada várias vezes.
+- **README final**: telas, roteiro de demonstração, API, regras, arquitetura, padrões, SOLID/DDD, testes (64), Postman e evidências.
+- **Guia de evidências e vídeo** (`docs/GUIA-EVIDENCIAS-E-VIDEO.md`) e imagem do "antes" para o pitch (`docs/video/slide-problema.png`), sem dados reais.
+
+**Pendências (Samuel):** prints em `docs/evidencias/`, teste do link em aba anônima e gravação/publicação do vídeo (01/12).
+
+**Dificuldades:**
+- O Newman (Postman de linha de comando) não pôde ser executado no ambiente de apoio. Para conferir a coleção, foi usado um executor simples em Node com os mesmos scripts de teste, contra o servidor provisório. A única diferença encontrada vem do servidor provisório, que não tem a validação de campos do Spring; no sistema real a resposta esperada é 400.

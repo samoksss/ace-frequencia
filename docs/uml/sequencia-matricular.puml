@@ -1,0 +1,42 @@
+@startuml sequencia-matricular
+title Diagrama de Sequência — Matricular aluno (RN01, RN02, RN04, RN06)
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "Recepção" as R
+participant "Tela Turmas\n(turmas.js)" as UI
+participant "MatriculaController\n<<web>>" as C
+participant "MatricularAluno\n<<caso de uso>>" as UC
+participant "Repositórios\n<<portas>>" as REP
+participant "Turma\n<<agregado>>" as T
+participant "ValidadorMatricula\n<<Composite>>" as V
+participant "RegraMatricula\n<<Strategy>>" as RG
+
+R -> UI : escolhe aluno, curso e ciclo
+UI -> C : POST /api/matriculas
+C -> UC : executar(comando)
+UC -> REP : buscar aluno, turma, curso e ciclo
+UC -> REP : ativasDoAluno(nº matrícula)
+UC -> T : matricular(aluno, curso, ciclo, início,\nativasDoAluno, validador)
+T -> V : validar(solicitação)
+loop para cada regra (RN06, RN04, RN01, RN02)
+  V -> RG : validar(solicitação)
+end
+
+alt alguma regra violada
+  RG --> T : RegraNegocioException
+  T --> UC : exceção
+  UC --> C : exceção
+  C --> UI : 422 {mensagem, campos.regra}
+  UI --> R : mostra o bloqueio\n(ex.: "já tem 5 alunos de cursos avançados")
+else todas as regras atendidas
+  T -> T : new Matricula(...)\n<<GRASP Creator>>
+  T --> UC : matrícula
+  UC -> REP : salvar(matrícula)
+  REP --> UC : matrícula com id
+  UC --> C : matrícula
+  C --> UI : 201 Created
+  UI --> R : "Aluno matriculado" + ocupação atualizada
+end
+@enduml

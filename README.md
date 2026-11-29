@@ -5,7 +5,9 @@ Atividade Curricular de Extensão (ACE 8) · Análise e Projeto de Sistemas II �
 **Equipe:** Marcos Felipe Arruda Lima · Samuel Brito da Silva · Maria Leticia Pimentel Carlos
 **Orientador:** Prof. Wagner Luiz Braga Bezerra
 
-> Projeto em desenvolvimento. Este README é completado ao longo das sprints (ver `DIARIO.md`).
+> **Status:** pronto para demonstração (01/12/2026). Histórico das sprints em [`DIARIO.md`](DIARIO.md).
+>
+> **Vídeo de pitch:** _link a incluir_ · **Repositório:** https://github.com/samoksss/ace-frequencia
 
 ## O problema
 
@@ -106,7 +108,20 @@ br.unicatolica.ace.frequencia
 └── web               controllers REST, DTOs (records), ErroHandler, OpenAPI
 ```
 
-Diagramas em `docs/uml/` (casos de uso e classes; sequência na sprint de fechamento).
+### Diagramas (UML)
+
+Fontes PlantUML em `docs/uml/*.puml`; imagens geradas com `plantuml -tpng docs/uml/*.puml`.
+
+| Diagrama | Arquivo |
+|---|---|
+| Casos de uso (Recepção, Professor, Proprietário) | [`casos-de-uso.png`](docs/uml/casos-de-uso.png) |
+| Classes do domínio | [`classes.png`](docs/uml/classes.png) |
+| Sequência: matricular aluno (regras e 422) | [`sequencia-matricular.png`](docs/uml/sequencia-matricular.png) |
+| Sequência: registrar chamada | [`sequencia-chamada.png`](docs/uml/sequencia-chamada.png) |
+| Sequência: Painel de Faltosos | [`sequencia-faltosos.png`](docs/uml/sequencia-faltosos.png) |
+| Visão da arquitetura em camadas | [`arquitetura.png`](docs/uml/arquitetura.png) |
+
+![Arquitetura](docs/uml/arquitetura.png)
 
 ### Padrões de projeto
 
@@ -124,6 +139,35 @@ Diagramas em `docs/uml/` (casos de uso e classes; sequência na sprint de fecham
 | **Pure Fabrication / Indirection** (GRASP) | `CalculadoraFaltas`, portas de repositório | Coesão alta e acoplamento baixo |
 | **Polymorphism** (GRASP) | Implementações de `RegraMatricula` | Elimina cadeias de `if/else` |
 
+### SOLID e DDD
+
+- **S**: cada caso de uso é uma classe com uma responsabilidade (ex.: `MatricularAluno`, `ListarFaltosos`).
+- **O**: uma regra de matrícula nova é uma classe nova que implementa `RegraMatricula`, sem alterar as existentes.
+- **L**: qualquer `RegraMatricula` (inclusive o próprio `ValidadorMatricula`) pode substituir outra.
+- **I**: portas pequenas, uma por agregado (`TurmaRepository`, `AulaRepository`...).
+- **D**: casos de uso dependem de interfaces; as implementações são escolhidas em `CasosDeUsoConfig`.
+- **DDD**: agregados `Turma` (com matrículas), `Aula` (com registros) e `Aluno`; value objects (`NumeroMatricula`, `Telefone`, `Horario`); nomes do código iguais aos da escola (linguagem ubíqua).
+
+## Testes
+
+`mvn test` roda **64 testes** (JUnit 5):
+
+| Tipo | Classes | O que cobrem |
+|---|---|---|
+| Unitários do domínio | `RegrasMatriculaTest`, `MatriculaEAulaTest`, `CalculadoraFaltasTest`, `ValueObjectsTest`, `MensagemContatoTest` | 21º aluno, 6º avançado (inclusive Kids), curso rápido em 2 turmas, ciclo Laranja, faltas consecutivas, presença parcial, dia errado da chamada, textos do WhatsApp |
+| Casos de uso com Mockito | `MatricularAlunoTest`, `CancelarMatriculaTest`, `RegistrarChamadaTest` | Coordenação sem banco: salva só quando as regras passam |
+| Caso de uso com repositórios em memória | `ListarFaltososTest` | Ordenação, filtros, período, cancelados, resumo dos cards |
+| Web (`@WebMvcTest`) | `MatriculaControllerTest` | 422 e 400 com o corpo padrão de erro |
+| Integração (`@SpringBootTest`) | `FluxoApiIntegracaoTest`, `CargaDadosFicticiosTest` | Fluxo completo da API com H2 e a carga de dados fictícios |
+
+### Coleção Postman
+
+[`docs/postman/colecao.json`](docs/postman/colecao.json): 26 requisições com testes automáticos, no fluxo da demonstração (consultas, 201, 409, 422 de RN01/RN02/RN04/RN06/RN07, chamada, correção, histórico, faltosos, contato e cancelamento). No Postman: **Import** → arquivo → **Run collection** (com o sistema rodando). Pode ser executada várias vezes.
+
+## Evidências
+
+Prints em [`docs/evidencias/`](docs/evidencias/). O passo a passo para gerar cada print e para gravar o vídeo está em [`docs/GUIA-EVIDENCIAS-E-VIDEO.md`](docs/GUIA-EVIDENCIAS-E-VIDEO.md).
+
 ## Dados
 
-Este repositório usa **somente dados fictícios** (LGPD). A planilha real da escola nunca é versionada.
+Este repositório usa **somente dados fictícios** (LGPD). A planilha real da escola nunca é versionada (`*.xls`/`*.xlsx` estão no `.gitignore`).

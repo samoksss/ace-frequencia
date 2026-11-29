@@ -1,0 +1,57 @@
+@startuml arquitetura
+title Arquitetura — Sistema Web de Controle de Frequência (Clean Architecture simplificada)
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+skinparam rectangle {
+  RoundCorner 12
+}
+left to right direction
+
+actor "Recepção / Professor /\nProprietário" as U
+
+rectangle "Navegador" as NAV #F5F9FF {
+  [Telas HTML + JavaScript + Bootstrap\nPainel · Chamada · Histórico · Turmas · Alunos] as TELAS
+}
+
+rectangle "Spring Boot (Java 21)" as APP {
+  rectangle "web" as WEB #E3F2FD {
+    [Controllers REST\nDTOs (records)\nErroHandler (400/404/409/422)\nSwagger / OpenAPI] as CTRL
+  }
+  rectangle "application" as APL #E8F5E9 {
+    [Casos de uso\nMatricularAluno · RegistrarChamada\nListarFaltosos · ...] as UC
+    [Portas\nAlunoRepository · TurmaRepository\nAulaRepository · ...] as PORTAS
+  }
+  rectangle "domain  (Java puro, sem Spring/JPA)" as DOM #FFF8E1 {
+    [Entidades e agregados\nTurma · Matricula · Aula · Aluno] as MODEL
+    [Regras de matrícula\nStrategy + Composite] as REGRAS
+    [CalculadoraFaltas\nMensagemContato] as SERV
+  }
+  rectangle "infrastructure" as INF #F3E5F5 {
+    [Adaptadores JPA\n(implementam as portas)] as ADAPT
+    [CasosDeUsoConfig\n(injeção de dependência)] as CONF
+    [Carga de dados fictícios\n(perfil dev)] as CARGA
+  }
+}
+
+database "H2 (arquivo ./data)" as DB
+
+U --> TELAS
+TELAS --> CTRL : HTTP / JSON (fetch)
+CTRL --> UC
+UC --> PORTAS
+UC --> MODEL
+MODEL --> REGRAS
+UC --> SERV
+ADAPT ..|> PORTAS : implementa
+ADAPT --> DB : JPA / Hibernate
+CONF ..> UC : monta
+CARGA ..> UC : usa
+
+note bottom of DOM
+  Regra de dependência:
+  web → application → domain.
+  infrastructure implementa as portas
+  da application (Adapter).
+end note
+@enduml

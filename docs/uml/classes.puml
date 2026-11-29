@@ -176,6 +176,9 @@ package "domain.service  (Pure Fabrication + Strategy)" <<Rectangle>> {
   class FrequenciaNaAula <<record>> {
     data, resultado
   }
+  class MensagemContato {
+    + gerar(nivel, aluno, turma, agora) : String
+  }
 }
 
 ' --- associações do domínio ---
@@ -217,4 +220,5 @@ CalculadoraFaltas ..> FrequenciaNaAula
 CalculadoraFaltas ..> SituacaoFrequencia
 LimitesAlerta ..> NivelAlerta
 FrequenciaNaAula ..> ResultadoAula
+MensagemContato ..> NivelAlerta
 @enduml

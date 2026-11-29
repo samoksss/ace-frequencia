@@ -1,0 +1,42 @@
+@startuml sequencia-faltosos
+title Diagrama de Sequência — Consultar faltosos no Painel (RN08, RN09)
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "Recepção" as R
+participant "Painel de Faltosos\n(painel.js)" as UI
+participant "PainelController\n<<web>>" as C
+participant "ListarFaltosos\n<<caso de uso>>" as UC
+participant "Repositórios\n<<portas>>" as REP
+participant "CalculadoraFaltas\n<<Pure Fabrication>>" as CF
+participant "CriterioAlerta\n<<Strategy>>" as CR
+participant "MensagemContato" as M
+
+R -> UI : abre o painel / aplica filtros
+UI -> C : GET /api/faltosos?turno=&turmaId=&nivel=...
+C -> UC : executar(filtro)
+UC -> REP : turmas.listar()
+loop para cada turma do filtro
+  UC -> REP : aulas.listar(turma, de, até)
+  loop para cada matrícula ativa
+    UC -> CF : calcular(histórico de aulas)
+    CF -> CR : contar(histórico)
+    note right of CR : faltas consecutivas;\npresença parcial zera a sequência
+    CF --> UC : situação (seguidas, total,\núltima presença, nível)
+    opt nível ATENÇÃO (2) ou CRÍTICO (3+)
+      UC -> M : gerar(nível, aluno, turma, hora atual)
+      M --> UC : mensagem pronta
+    end
+  end
+end
+UC -> REP : contatos.ultimosPorMatricula(faltosos)
+UC -> UC : ordena (CRÍTICO primeiro,\ndepois mais faltas seguidas)
+UC --> C : resultado
+C --> UI : 200 {total, faltosos[]: telefone, whatsappLink, ...}
+UI --> R : lista com telefone em destaque
+R -> UI : clica em "WhatsApp"
+UI -> R : abre wa.me com a mensagem pronta
+R -> UI : registra o contato (canal, resultado)
+UI -> C : POST /api/matriculas/{id}/contatos
+@enduml
