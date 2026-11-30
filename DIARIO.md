@@ -76,3 +76,10 @@ Registro curto de cada sessão: o que foi feito, decisões e dificuldades. Serve
 
 **Dificuldades:**
 - O Newman (Postman de linha de comando) não pôde ser executado no ambiente de apoio. Para conferir a coleção, foi usado um executor simples em Node com os mesmos scripts de teste, contra o servidor provisório. A única diferença encontrada vem do servidor provisório, que não tem a validação de campos do Spring; no sistema real a resposta esperada é 400.
+
+---
+
+## 30/11/2026 · Evidências
+
+- Prints das evidências salvos em `docs/evidencias/` (16 imagens): `mvn test` com 64 testes passando; Swagger com matrícula 201, 21º aluno bloqueado (422/RN01), 6º avançado bloqueado (422/RN02), chamada salva e lista de faltosos; telas do Painel, Chamada, Histórico, Turmas, matrícula bloqueada na tela e Alunos; repositório aberto em aba anônima.
+- Pendente: gravação e publicação do vídeo de pitch.
