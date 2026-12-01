@@ -49,7 +49,7 @@ Depois:
 git add docs && git commit -m "docs: evidencias e PNGs dos diagramas" && git push
 ```
 
-## 2. Vídeo de pitch (2 a 3 minutos)
+## 2. Vídeo de pitch (até 3 minutos, confirmado com o Prof. Wagner em 30/11)
 
 **Deixe abertos antes de gravar** (uma aba ou janela para cada):
 
