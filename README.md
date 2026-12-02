@@ -23,7 +23,7 @@ API REST em Java 21 + Spring Boot 3 e um front-end web leve (HTML + JS + Bootstr
 
 ## Como rodar
 
-Pré-requisitos: Java 21 e Maven.
+Pré-requisitos: Java 17 ou mais novo (desenvolvido com Java 21) e Maven.
 
 ```bash
 mvn test              # roda os testes

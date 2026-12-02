@@ -1,0 +1,16 @@
+# Perfil usado só no deploy da Vercel (demonstração por link público).
+# A Vercel liga e desliga o servidor sozinha (sem estado), então o banco fica
+# em memória e os dados fictícios são recarregados a cada inicialização.
+server:
+  port: ${PORT:80}
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:frequencia;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  h2:
+    console:
+      # nunca expor o console do banco num link público
+      enabled: false

@@ -62,12 +62,14 @@ public class ErroHandler {
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
             MissingServletRequestParameterException.class})
     public ResponseEntity<ErroResposta> requisicaoInvalida(Exception e) {
-        String mensagem = switch (e) {
-            case MethodArgumentTypeMismatchException m ->
-                    "Valor inválido para '%s': %s".formatted(m.getName(), m.getValue());
-            case MissingServletRequestParameterException m -> "Informe o parâmetro '%s'.".formatted(m.getParameterName());
-            default -> "Corpo da requisição inválido. Confira o JSON (datas yyyy-MM-dd, horas HH:mm, valores dos enums).";
-        };
+        String mensagem;
+        if (e instanceof MethodArgumentTypeMismatchException m) {
+            mensagem = "Valor inválido para '%s': %s".formatted(m.getName(), m.getValue());
+        } else if (e instanceof MissingServletRequestParameterException m) {
+            mensagem = "Informe o parâmetro '%s'.".formatted(m.getParameterName());
+        } else {
+            mensagem = "Corpo da requisição inválido. Confira o JSON (datas yyyy-MM-dd, horas HH:mm, valores dos enums).";
+        }
         return resposta(HttpStatus.BAD_REQUEST, mensagem, Map.of());
     }
 
