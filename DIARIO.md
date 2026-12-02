@@ -84,3 +84,11 @@ Registro curto de cada sessão: o que foi feito, decisões e dificuldades. Serve
 - Prints das evidências salvos em `docs/evidencias/` (16 imagens): `mvn test` com 64 testes passando; Swagger com matrícula 201, 21º aluno bloqueado (422/RN01), 6º avançado bloqueado (422/RN02), chamada salva e lista de faltosos; telas do Painel, Chamada, Histórico, Turmas, matrícula bloqueada na tela e Alunos; repositório aberto em aba anônima.
 - Prof. Wagner confirmou que o vídeo de pitch pode ter até 3 minutos.
 - Vídeo de pitch publicado no YouTube (não listado): https://youtu.be/_sj5sV2d3Nc. Narração dividida: Samuel (abertura), Marcos Felipe (problema, painel e regras de vaga, como funcionário da New Center) e Maria Leticia (modelagem, chamada/histórico e encerramento); edição do Samuel a partir dos prints do sistema.
+
+---
+
+## 01/12/2026 · Deploy e ajuste da cor da turma
+
+- Projeto compatível com **Java 17** (o computador da New Center usa Windows 7, que não instala o Java 21).
+- **Deploy na Vercel** (container com `Dockerfile.vercel` e perfil `vercel`): https://ace-frequencia.vercel.app. Banco em memória com os dados fictícios recarregados a cada inicialização; console do H2 desligado no link público.
+- **Ajuste pedido pela New Center (Marcos Felipe):** a cor é da **turma**, não de cada aluno; todos os alunos de um horário começaram juntos e são do mesmo ciclo. Criada a **RN12** (`CicloUnicoNaTurmaRegra`, mais uma Strategy plugada no Composite sem mexer nas outras regras), a cor aparece no card da turma e nas listas, o ciclo da turma vem pré-selecionado na matrícula e os dados fictícios passaram a ter uma cor por turma. Testes: 66.

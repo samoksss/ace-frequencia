@@ -115,7 +115,7 @@ const App = (() => {
 
   function opcoesTurmas(lista, { vazio } = {}) {
     return (vazio ? `<option value="">${esc(vazio)}</option>` : '') +
-      lista.map(t => `<option value="${t.id}">${esc(t.nome)} · ${TURNOS[t.turno]} · ${t.ocupacao}/${t.capacidade}</option>`).join('');
+      lista.map(t => `<option value="${t.id}">${esc(t.nome)}${t.cicloNome ? ' · ' + esc(t.cicloNome) : ''} · ${TURNOS[t.turno]} · ${t.ocupacao}/${t.capacidade}</option>`).join('');
   }
 
   /** Data mais recente (até hoje) que cai no dia da semana da turma. */

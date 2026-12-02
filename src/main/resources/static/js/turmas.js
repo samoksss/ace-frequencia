@@ -22,7 +22,8 @@
         <div class="card card-turma shadow-sm h-100 ${turmaSel && turmaSel.id === t.id ? 'selecionada' : ''}">
           <div class="card-body">
             <div class="d-flex justify-content-between align-items-start mb-2">
-              <div><div class="fw-bold fs-5">${esc(t.nome)}</div><div class="small text-muted">${TURNOS[t.turno]}</div></div>
+              <div><div class="fw-bold fs-5">${esc(t.nome)}</div><div class="small text-muted">${TURNOS[t.turno]}</div>
+                <div class="mt-1">${t.cicloNome ? chipCiclo(t.cicloNome, t.cicloCor) : '<span class="small text-muted">sem alunos (aceita ciclo novo)</span>'}</div></div>
               ${t.lotada ? '<span class="badge text-bg-danger">Lotada</span>' : `<span class="badge text-bg-light border">${t.vagas} vaga(s)</span>`}
             </div>
             <div class="small d-flex justify-content-between"><span>Alunos</span><strong>${t.ocupacao}/${t.capacidade}</strong></div>
@@ -49,7 +50,7 @@
     history.replaceState(null, '', `?turma=${id}`);
     $('painel-alunos').classList.remove('d-none');
     $('titulo-turma').textContent = turmaSel.nome;
-    $('ocupacao-turma').textContent = `${turmaSel.resumoOcupacao} · ${TURNOS[turmaSel.turno]}`;
+    $('ocupacao-turma').textContent = `${turmaSel.resumoOcupacao} · ${TURNOS[turmaSel.turno]}${turmaSel.cicloNome ? ' · ciclo ' + turmaSel.cicloNome : ''}`;
     $('link-chamada').href = `chamada.html?turma=${id}`;
     try {
       matriculas = await api(`/api/turmas/${id}/matriculas`);
@@ -72,7 +73,8 @@
     try {
       const [cursos, ciclos] = await Promise.all([api('/api/cursos'), api('/api/ciclos')]);
       $('m-curso').innerHTML = cursos.map(c => `<option value="${c.id}">${esc(c.nome)}${c.categoria === 'AVANCADO' ? ' (avançado)' : ''}${c.rapido ? ' · rápido' : ''}</option>`).join('');
-      $('m-ciclo').innerHTML = ciclos.map(c => `<option value="${c.id}">${esc(c.nome)}${c.aceitaMatriculas ? '' : ' (encerrando, não aceita matrículas)'}</option>`).join('');
+      $('m-ciclo').innerHTML = ciclos.map(c => `<option value="${c.id}">${esc(c.nome)}${c.aceitaMatriculas ? '' : ' (encerrando, não aceita matrículas)'}${c.id === turmaSel.cicloId ? ' · ciclo desta turma' : ''}</option>`).join('');
+      if (turmaSel.cicloId) $('m-ciclo').value = String(turmaSel.cicloId); // RN12: a turma já tem cor
     } catch (e) { App.erro(e); }
     modalMatricula.show();
   }

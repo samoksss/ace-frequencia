@@ -51,8 +51,11 @@ Abra http://localhost:8080 depois de `mvn spring-boot:run`. No perfil `dev` (pad
 - **RN01:** em *Turmas*, abra **Segunda 09–11** (20/20) e tente matricular o aluno **9082**. O sistema bloqueia.
 - **RN02:** abra **Segunda 19–21** (avançados 5/5) e tente matricular o aluno **9083** num curso *Avançado*. Bloqueado.
 - **RN06:** tente matricular qualquer aluno sem matrícula (**7181J, 9082 a 9085**) no ciclo **Laranja**. Bloqueado.
+- **RN12:** cada turma tem uma cor só (ex.: **Segunda 09–11** é Amarela). Tente matricular nela um aluno de outro ciclo: bloqueado.
 - **RN10:** em *Histórico*, **Quarta 09–11** mostra uma matrícula cancelada com todas as faltas guardadas.
 - Para recomeçar do zero, pare o sistema e apague a pasta `data/`.
+
+**Versão online (demonstração):** https://ace-frequencia.vercel.app (dados fictícios; o servidor desliga após alguns minutos sem uso e volta com os dados do zero no próximo acesso).
 
 ## API REST (base `/api`)
 
@@ -65,7 +68,7 @@ Documentação interativa no Swagger UI (`/swagger-ui.html`).
 | GET/POST | `/turmas` (`?turno=&diaSemana=`) · GET/PUT `/turmas/{id}` | Turmas com ocupação (`14/20 · avançados 3/5`) |
 | GET | `/turmas/{id}/matriculas` | Alunos ativos da turma |
 | GET/POST | `/alunos` (`?busca=`) · GET/PUT `/alunos/{numeroMatricula}` | Alunos (409 se o número já existir) |
-| POST | `/matriculas` | Matricular (422 se violar RN01, RN02, RN04 ou RN06) |
+| POST | `/matriculas` | Matricular (422 se violar RN01, RN02, RN04, RN06 ou RN12) |
 | PATCH | `/matriculas/{id}/cancelamento` | Cancelar com motivo (libera a vaga) |
 | GET/PUT | `/turmas/{id}/chamadas/{data}` | Chamada do dia (todos começam PRESENTE) / salvar ou corrigir |
 | GET | `/turmas/{id}/chamadas?de=&ate=` | Histórico em grade |
@@ -90,6 +93,7 @@ Erros sempre no formato `{timestamp, status, erro, mensagem, campos}`: **400** v
 | RN09 | Alerta por faltas consecutivas: 2 = ATENÇÃO, 3+ = CRÍTICO (configurável) |
 | RN10 | Cancelamento exige motivo e mantém o histórico |
 | RN11 | Duração prevista: regular 12 meses, rápido 6 meses |
+| RN12 | Todos os alunos ativos de uma turma são do mesmo ciclo (cor); turma vazia aceita um ciclo novo |
 
 ## Arquitetura
 
@@ -150,7 +154,7 @@ Fontes PlantUML em `docs/uml/*.puml`; imagens geradas com `plantuml -tpng docs/u
 
 ## Testes
 
-`mvn test` roda **64 testes** (JUnit 5):
+`mvn test` roda **66 testes** (JUnit 5):
 
 | Tipo | Classes | O que cobrem |
 |---|---|---|

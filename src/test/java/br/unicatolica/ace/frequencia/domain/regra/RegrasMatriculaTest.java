@@ -3,6 +3,7 @@ package br.unicatolica.ace.frequencia.domain.regra;
 import br.unicatolica.ace.frequencia.domain.Cenario;
 import br.unicatolica.ace.frequencia.domain.exception.RegraNegocioException;
 import br.unicatolica.ace.frequencia.domain.model.Aluno;
+import br.unicatolica.ace.frequencia.domain.model.Ciclo;
 import br.unicatolica.ace.frequencia.domain.model.Matricula;
 import br.unicatolica.ace.frequencia.domain.model.Turma;
 import org.junit.jupiter.api.DisplayName;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.List;
 
 import static br.unicatolica.ace.frequencia.domain.Cenario.AVANCADO_I;
@@ -184,13 +186,43 @@ class RegrasMatriculaTest {
     }
 
     @Nested
+    @DisplayName("RN12 - todos os alunos de uma turma são do mesmo ciclo (cor)")
+    class CicloUnico {
+
+        private final Ciclo amarela = new Ciclo(3L, "Amarela", "#FDD835",
+                LocalDate.of(2026, 2, 2), LocalDate.of(2027, 1, 29), true);
+
+        @Test
+        @DisplayName("turma com alunos azuis bloqueia aluno de outra cor e aceita aluno azul")
+        void outraCorBloqueada() {
+            Turma turma = Cenario.segunda09();
+            Cenario.preencher(turma, BASICO, 3);
+            RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                    () -> turma.matricular(Cenario.novoAluno(), BASICO, amarela, HOJE, List.of(), validador));
+            assertEquals("RN12", erro.getRegra());
+            assertTrue(erro.getMessage().contains("Azul"), erro.getMessage());
+            assertEquals(3, turma.ocupacao());
+            assertDoesNotThrow(() -> matricular(turma, Cenario.novoAluno(), List.of(), BASICO));
+        }
+
+        @Test
+        @DisplayName("turma vazia aceita um ciclo novo, que passa a ser a cor da turma")
+        void turmaVaziaAceitaCicloNovo() {
+            Turma turma = Cenario.segunda09();
+            assertTrue(turma.cicloAtual().isEmpty());
+            assertDoesNotThrow(() -> turma.matricular(Cenario.novoAluno(), BASICO, amarela, HOJE, List.of(), validador));
+            assertEquals("Amarela", turma.cicloAtual().orElseThrow().getNome());
+        }
+    }
+
+    @Nested
     @DisplayName("ValidadorMatricula (Composite)")
     class Composite {
 
         @Test
-        @DisplayName("agrega as 4 regras e permite plugar uma regra nova sem alterar as existentes")
+        @DisplayName("agrega as 5 regras e permite plugar uma regra nova sem alterar as existentes")
         void regraPlugavel() {
-            assertEquals(4, ValidadorMatricula.padrao().getRegras().size());
+            assertEquals(5, ValidadorMatricula.padrao().getRegras().size());
 
             RegraMatricula semSabado = s -> {
                 if (s.turma().getDiaSemana() == DayOfWeek.SATURDAY) {

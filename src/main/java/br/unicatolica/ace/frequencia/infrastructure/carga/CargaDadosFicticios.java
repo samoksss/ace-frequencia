@@ -40,6 +40,7 @@ import java.util.Random;
  * - Segunda 09–11 com 20/20 alunos (RN01), incluindo faltosos que continuam ocupando a vaga (RN03)
  * - Segunda 19–21 com 5/5 alunos de cursos avançados (RN02)
  * - Um aluno de curso rápido em duas turmas de dias diferentes (RN04)
+ * - Cada turma é de um ciclo (cor) só, como na planilha da New Center (RN12)
  * - Ciclo Laranja encerrando: tem alunos, mas não aceita novas matrículas (RN06)
  * - 6 semanas de chamadas com alunos em ATENÇÃO, em CRÍTICO, com presença parcial e uma matrícula cancelada (RN10)
  * - 5 alunos ainda sem matrícula, para demonstrar ao vivo os bloqueios da matrícula
@@ -110,7 +111,6 @@ public class CargaDadosFicticios implements CommandLineRunner {
         Ciclo verde = ciclo("Verde", "#43A047", LocalDate.of(2026, 4, 6), LocalDate.of(2027, 3, 31));
         Ciclo branca = ciclo("Branca", "#ECEFF1", LocalDate.of(2026, 6, 1), LocalDate.of(2027, 5, 31));
         Ciclo azul = ciclo("Azul", "#1E88E5", LocalDate.of(2026, 8, 3), LocalDate.of(2027, 7, 30));
-        Ciclo[] rodizio = {amarela, verde, branca, azul, laranja};
 
         Turma seg09 = turma(DayOfWeek.MONDAY, 9, 11);
         Turma seg19 = turma(DayOfWeek.MONDAY, 19, 21);
@@ -122,20 +122,21 @@ public class CargaDadosFicticios implements CommandLineRunner {
         Turma sab09 = turma(DayOfWeek.SATURDAY, 9, 11);
 
         // ---- plano de vagas por turma (padrões especiais = cenários da demonstração) ----
+        // RN12: cada turma (horário) é de um ciclo só, ou seja, todos os alunos começaram juntos
         Map<Turma, List<Vaga>> plano = new HashMap<>();
-        plano.put(seg09, vagas(20, basico, rodizio, sorteio, Map.of(
+        plano.put(seg09, vagas(20, basico, amarela, sorteio, Map.of(
                 0, avancadoI, 1, avancadoI, 2, avancadoII), Map.of(
                 2, "PPFFFF", 5, "PPPPFF", 9, "PPPFFF")));
-        plano.put(seg19, vagas(12, basico, rodizio, sorteio, Map.of(
+        plano.put(seg19, vagas(12, basico, verde, sorteio, Map.of(
                 0, avancadoI, 1, avancadoII, 2, avancadoKids, 3, avancadoRapido, 4, avancadoI), Map.of(
                 1, "PPPPFF", 7, "PFFFFF")));
-        plano.put(ter13, vagas(8, basico, rodizio, sorteio, Map.of(), Map.of(3, "PPPPFF")));
-        plano.put(qua09, vagas(9, basico, rodizio, sorteio, Map.of(), Map.of(
+        plano.put(ter13, vagas(8, basico, azul, sorteio, Map.of(), Map.of(3, "PPPPFF")));
+        plano.put(qua09, vagas(9, basico, branca, sorteio, Map.of(), Map.of(
                 0, "PPFFFF", 4, "PFFPFF", 6, "PPFFFp")));
-        plano.put(qua17, vagas(8, basico, rodizio, sorteio, Map.of(0, avancadoII), Map.of(2, "PPPFFF")));
-        plano.put(qui15, vagas(7, basico, rodizio, sorteio, Map.of(), Map.of(5, "PPPPFF")));
-        plano.put(sex07, vagas(7, basico, rodizio, sorteio, Map.of(), Map.of(1, "PFFFFF")));
-        plano.put(sab09, vagas(8, avancadoKids, rodizio, sorteio, Map.of(
+        plano.put(qua17, vagas(8, basico, verde, sorteio, Map.of(0, avancadoII), Map.of(2, "PPPFFF")));
+        plano.put(qui15, vagas(7, basico, azul, sorteio, Map.of(), Map.of(5, "PPPPFF")));
+        plano.put(sex07, vagas(7, basico, laranja, sorteio, Map.of(), Map.of(1, "PFFFFF")));
+        plano.put(sab09, vagas(8, avancadoKids, amarela, sorteio, Map.of(
                 4, basico, 5, basico, 6, basico, 7, basico), Map.of(3, "PPPPFF", 6, "PPPPPF")));
 
         // ---- alunos e matrículas ----
@@ -215,12 +216,11 @@ public class CargaDadosFicticios implements CommandLineRunner {
      * @param cursoEspecial curso de posições específicas (as demais usam o curso padrão)
      * @param padraoEspecial padrão de presença de posições específicas (as demais: assíduas, com no máximo 1 falta solta)
      */
-    private static List<Vaga> vagas(int quantidade, Curso padrao, Ciclo[] rodizio, Random sorteio,
+    private static List<Vaga> vagas(int quantidade, Curso padrao, Ciclo ciclo, Random sorteio,
                                     Map<Integer, Curso> cursoEspecial, Map<Integer, String> padraoEspecial) {
         List<Vaga> lista = new ArrayList<>();
         for (int i = 0; i < quantidade; i++) {
             Curso curso = cursoEspecial.getOrDefault(i, padrao);
-            Ciclo ciclo = rodizio[sorteio.nextInt(rodizio.length)];
             lista.add(new Vaga(curso, ciclo, padraoEspecial.getOrDefault(i, assiduo(sorteio))));
         }
         return lista;

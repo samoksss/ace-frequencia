@@ -48,13 +48,11 @@
                   "const turmas = pm.response.json();",
                   "const lotada = turmas.find(t => t.lotada);",
                   "const cotaCheia = turmas.find(t => !t.lotada && t.avancados >= t.limiteAvancados);",
-                  "const livre = turmas.filter(t => !t.lotada && t.avancados < t.limiteAvancados).sort((a, b) => a.ocupacao - b.ocupacao)[0];",
                   "pm.test(\"existe turma lotada (20/20) para a RN01\", () => pm.expect(lotada).to.exist);",
                   "pm.test(\"existe turma com 5/5 avançados para a RN02\", () => pm.expect(cotaCheia).to.exist);",
                   "pm.collectionVariables.set(\"turmaLotadaId\", lotada.id);",
                   "pm.collectionVariables.set(\"turmaCotaCheiaId\", cotaCheia.id);",
-                  "pm.collectionVariables.set(\"turmaLivreId\", livre.id);",
-                  "pm.collectionVariables.set(\"turmaLivreDia\", livre.diaSemana);"
+                  "pm.collectionVariables.set(\"turmas\", JSON.stringify(turmas));"
                 ]
               }
             }
@@ -85,7 +83,7 @@
           ]
         },
         {
-          "name": "Ciclos (guarda um aberto e o Laranja)",
+          "name": "Ciclos (guarda o Laranja e escolhe a turma livre)",
           "request": {
             "method": "GET",
             "header": [],
@@ -101,10 +99,18 @@
                   "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
                   "",
                   "const ciclos = pm.response.json();",
-                  "pm.collectionVariables.set(\"cicloAbertoId\", ciclos.filter(c => c.aceitaMatriculas).pop().id);",
                   "const fechado = ciclos.find(c => !c.aceitaMatriculas);",
                   "pm.test(\"existe ciclo que não aceita matrículas (Laranja)\", () => pm.expect(fechado).to.exist);",
-                  "pm.collectionVariables.set(\"cicloFechadoId\", fechado.id);"
+                  "pm.collectionVariables.set(\"cicloFechadoId\", fechado.id);",
+                  "",
+                  "// RN12: a turma livre precisa ser de um ciclo aberto, e a matrícula válida usa o ciclo (cor) dessa turma",
+                  "const abertos = ciclos.filter(c => c.aceitaMatriculas).map(c => c.id);",
+                  "const turmas = JSON.parse(pm.collectionVariables.get(\"turmas\"));",
+                  "const livre = turmas.filter(t => !t.lotada && t.avancados < t.limiteAvancados && abertos.includes(t.cicloId)).sort((a, b) => a.ocupacao - b.ocupacao)[0];",
+                  "pm.test(\"existe turma com vaga num ciclo aberto\", () => pm.expect(livre).to.exist);",
+                  "pm.collectionVariables.set(\"turmaLivreId\", livre.id);",
+                  "pm.collectionVariables.set(\"turmaLivreDia\", livre.diaSemana);",
+                  "pm.collectionVariables.set(\"cicloAbertoId\", livre.cicloId);"
                 ]
               }
             }

@@ -15,13 +15,14 @@ public class ValidadorMatricula implements RegraMatricula {
         this.regras = List.copyOf(regras);
     }
 
-    /** Regras confirmadas com a New Center: RN06, RN04, RN01 (com RN03) e RN02. */
+    /** Regras confirmadas com a New Center: RN06, RN04, RN01 (com RN03), RN02 e RN12. */
     public static ValidadorMatricula padrao() {
         return new ValidadorMatricula(List.of(
                 new CicloAceitaMatriculaRegra(),
                 new LimiteMatriculasPorAlunoRegra(),
                 new CapacidadeMaximaRegra(),
-                new CotaAvancadoRegra()));
+                new CotaAvancadoRegra(),
+                new CicloUnicoNaTurmaRegra()));
     }
 
     @Override

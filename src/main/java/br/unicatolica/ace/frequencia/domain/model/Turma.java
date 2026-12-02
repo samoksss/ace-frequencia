@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Turma = um horário fixo da semana (ex.: "Segunda 09–11"), com capacidade de 20 alunos.
@@ -39,7 +40,7 @@ public class Turma {
     }
 
     /**
-     * Cria a matrícula do aluno nesta turma, depois de passar pelo validador de regras (RN01, RN02, RN04, RN06).
+     * Cria a matrícula do aluno nesta turma, depois de passar pelo validador de regras (RN01, RN02, RN04, RN06, RN12).
      *
      * @param matriculasAtivasDoAluno matrículas ativas que o aluno já tem (em qualquer turma), para a RN04
      */
@@ -83,6 +84,14 @@ public class Turma {
 
     public boolean isCotaAvancadosCompleta() {
         return avancadosAtivos() >= LIMITE_AVANCADOS;
+    }
+
+    /**
+     * RN12: a cor (ciclo) da turma é a dos seus alunos ativos; todos começaram juntos.
+     * Turma vazia ainda não tem cor e aceita um ciclo novo.
+     */
+    public Optional<Ciclo> cicloAtual() {
+        return matriculasAtivas().stream().map(Matricula::getCiclo).findFirst();
     }
 
     public Turno turno() {

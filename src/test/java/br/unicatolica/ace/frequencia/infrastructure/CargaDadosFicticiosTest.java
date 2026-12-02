@@ -47,6 +47,9 @@ class CargaDadosFicticiosTest {
         assertTrue(turmas.stream().anyMatch(t -> t.avancadosAtivos() == Turma.LIMITE_AVANCADOS), "turma com 5/5 avançados (RN02)");
         assertEquals(80, turmas.stream().mapToInt(Turma::ocupacao).sum(), "81 matrículas (aluno rápido em 2 turmas), 1 cancelada");
 
+        turmas.forEach(t -> assertEquals(1, t.matriculasAtivas().stream().map(m -> m.getCiclo().getId()).distinct().count(),
+                "RN12: turma " + t.nome() + " com alunos de um ciclo só"));
+
         Ciclo laranja = gerenciarCiclos.listar().stream().filter(c -> c.getNome().equals("Laranja")).findFirst().orElseThrow();
         assertFalse(laranja.isAceitaMatriculas(), "Laranja encerrando (RN06)");
 
