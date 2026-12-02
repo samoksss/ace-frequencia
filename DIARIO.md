@@ -83,4 +83,4 @@ Registro curto de cada sessão: o que foi feito, decisões e dificuldades. Serve
 
 - Prints das evidências salvos em `docs/evidencias/` (16 imagens): `mvn test` com 64 testes passando; Swagger com matrícula 201, 21º aluno bloqueado (422/RN01), 6º avançado bloqueado (422/RN02), chamada salva e lista de faltosos; telas do Painel, Chamada, Histórico, Turmas, matrícula bloqueada na tela e Alunos; repositório aberto em aba anônima.
 - Prof. Wagner confirmou que o vídeo de pitch pode ter até 3 minutos.
-- Pendente: gravação e publicação do vídeo de pitch.
+- Vídeo de pitch publicado no YouTube (não listado): https://youtu.be/_sj5sV2d3Nc. Narração dividida: Samuel (abertura), Marcos Felipe (problema, painel e regras de vaga, como funcionário da New Center) e Maria Leticia (modelagem, chamada/histórico e encerramento); edição do Samuel a partir dos prints do sistema.

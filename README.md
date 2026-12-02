@@ -7,7 +7,7 @@ Atividade Curricular de Extensão (ACE 8) · Análise e Projeto de Sistemas II �
 
 > **Status:** pronto para demonstração (01/12/2026). Histórico das sprints em [`DIARIO.md`](DIARIO.md).
 >
-> **Vídeo de pitch:** _link a incluir_ · **Repositório:** https://github.com/samoksss/ace-frequencia
+> **Vídeo de pitch:** https://youtu.be/_sj5sV2d3Nc · **Repositório:** https://github.com/samoksss/ace-frequencia
 
 ## O problema
 
